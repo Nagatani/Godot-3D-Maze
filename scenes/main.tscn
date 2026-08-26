@@ -1,0 +1,46 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/maze_generator.gd" id="1_maze"]
+[ext_resource type="PackedScene" path="res://scenes/collectible.tscn" id="2_item"]
+[ext_resource type="PackedScene" path="res://scenes/goal.tscn" id="3_goal"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="4_player"]
+[ext_resource type="Script" path="res://scripts/game_manager.gd" id="5_gm"]
+[ext_resource type="PackedScene" path="res://scenes/ui.tscn" id="6_ui"]
+
+[sub_resource type="Environment" id="Environment_main"]
+background_mode = 1
+background_color = Color(0.04, 0.06, 0.09, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.18, 0.22, 0.3, 1)
+ambient_light_energy = 0.6
+fog_enabled = true
+fog_light_color = Color(0.06, 0.09, 0.14, 1)
+fog_density = 0.018
+
+[node name="Main" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_main")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 10, 0)
+light_color = Color(0.7, 0.8, 0.95, 1)
+light_energy = 0.3
+shadow_enabled = true
+
+[node name="MazeGenerator" type="Node3D" parent="."]
+script = ExtResource("1_maze")
+collectible_scene = ExtResource("2_item")
+goal_scene = ExtResource("3_goal")
+
+[node name="Player" parent="." instance=ExtResource("4_player")]
+
+[node name="GameManager" type="Node" parent="." node_paths=PackedStringArray("maze_generator", "player", "ui_controller")]
+script = ExtResource("5_gm")
+maze_generator = NodePath("../MazeGenerator")
+player = NodePath("../Player")
+ui_controller = NodePath("../UI/UIController")
+
+[node name="UI" parent="." instance=ExtResource("6_ui")]
+
+[editable path="UI"]
