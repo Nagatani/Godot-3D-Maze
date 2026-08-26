@@ -14,6 +14,9 @@ concurrency:
   group: "pages"
   cancel-in-progress: false
 
+env:
+  GODOT_VERSION: "4.3"
+
 jobs:
   export_web:
     runs-on: ubuntu-latest
@@ -22,14 +25,27 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Godot Web Export
-        uses: firebelley/godot-export@v6.0.0
-        with:
-          godot_executable_download_url: https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
-          godot_export_templates_download_url: https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
-          relative_project_path: ./
-          archive_output: false
-          use_preset_export_path: true
+      - name: Download Godot & Export Templates
+        run: |
+          # フォルダ作成
+          mkdir -p ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          mkdir -p build/web
+
+          # Godot Engine (Headless Linux) ダウンロード
+          curl -sSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q godot.zip
+          mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" /usr/local/bin/godot
+          chmod +x /usr/local/bin/godot
+
+          # エクスポートテンプレート ダウンロード
+          curl -sSL -o templates.tpz "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          unzip -q templates.tpz
+          mv templates/* ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable/
+
+      - name: Build Web Export
+        run: |
+          godot --headless --editor --quit || true
+          godot --headless --export-release "Web" build/web/index.html
 
       - name: Upload Artifact
         uses: actions/upload-pages-artifact@v3
